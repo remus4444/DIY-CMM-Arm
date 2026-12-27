@@ -54,7 +54,53 @@ Using this formula, I got Claude to form a table of commonly available rotationa
 | AS5600, AS5047P, AS5048A, IPS2550 | No built-in accuracy calibration counted, so the datasheet figure is used.                                             | No       |
 
 The NCS32100 is the clear winner. It is the only option that could realistically meet the maximum error requirements, despite its higher cost. Since it's error is less than 50% of the maximum, this leaves room for errors due to build quality. 
+# Packaging and Mechanical Deflection Analysis
+Some of the key decisions that I have to make early on are regarding the sizing and materials of the links, as well as the spacing and specifications of the bearings. To do this, I made a comprehensive spreadsheet that finds the total datum point location error with regards to link deflection, bearing play and sensor error.
 
+![[Screenshot 2026-12-26 at 21.22.09.png]]
+
+This spreadsheet allowed me to iterate with various design properties to understand what was required to meet the target of a 1mm accuracy. Besides sensor selection, there were two properties that really impacted accuracy: bearing spacing & link material.
+## Bearing Spacing
+
+Bearing spacing, defined by "B", ended up being one of the primary drivers of the datum positional error. This is because it is present in every form of deflection, play, precision and stiffness. 
+
+Play is the "slop" between the bearings outer race and its housing, defined by variable "C". We assume that we have a press fit interface, with minimal slop. Because of this, I accounted for a 0.02mm play once installed. 
+$$
+\delta_{play} = c/B
+$$
+![[Pasted image 20261226213537.png]]
+Precision is the amount of runout occurring in the bearing, which is set by the bearing's class. This is defined by variable "e". For a P6 class bearing, which is what I anticipated on using after researching canidates and seeing if they would work. A P6 class has a 5 micrometer runout, which is what was used in the spreadsheet.
+$$
+\delta_{precision} = e/B
+$$
+![[Pasted image 20261226213524.png]]
+Lastly, there is stiffness, which only accounts for the stiffness of the bearing itself, not the housing. Because the housing is being made of 3D printed plastic, this will undoubtly be inaccurate to the real situation, but it is still worth accounting for. Because the stiffness of a unknown geometry is difficult to account for, I am skipping out on defining the housing stiffness in the spreadsheet.
+$$
+K = \frac{1}{2}KB^2
+\\
+\\
+\delta_{stiffness}=\frac{M}{K}
+$$
+![[Pasted image 20261226213502.png]]
+
+As we can see, B is in every formula, and in stiffness it is squared. Spacing the bearings of a pivot farther apart is the most cost effective and easy way to remove slop from a pivot.
+
+## Link Material
+The second most powerful tuning nob for the design of the CMM arm was the material used in the links. Originally, the material I was going to use was PVC piping. It is easy to cut, cheap, and readily available. The only problem is that it has horrible stiffness properties which my spreadsheet quickly highlighted, showing that it would have 5.07mm of play at the datum when cantilevered horizontally.
+
+My next idea was to use aluminum tubing with similar dimensions. It having a much greater youngs modulus was bound to decrease error by having a youngs modulus 23x higher than PVC. The results were excellent, as it reduced the play at the datum to 0.39mm, within an acceptable range. However there were two issues, it was surprisingly expensive, and also very heavy. The price for the tubing was over a hundred dollars, which made me curious about using carbon fiber.
+
+The strength of carbon fiber for its weight is unmatched, which meant that I thought I could get similar performance with far less material, making it cheaper than aluminum. To validate my idea, I found a few canidates that would keep my 40mm OD dimension. The great news was that they were actually cheaper than aluminum, since they used only 3 plys. Additionally, it was about as strong, only having 70 microns more deflection. This was interesting, considering that it had less of a moment of inertia by having thinner walls, as well as a lower reported youngs modulus. I suppose the mass reduction of the tubes themselves reduced the loads such that these weak points didn't matter much.
+# Bearing Selection
+Adjusted bearing arrangement to precisely locate a shaft in a scenario without much axial misalignment and thermal expansion.
+
+Angular contact bearing arrangement: back to back for higher tilt stiffness, due to the longer B line.
+![[Pasted image 20261226120912.png]]
+
+
+$$
+K = \frac{1}{2}kB^2
+$$
 # Preliminary Forward Kinematics
 
 First, it is important to note the notation for each wrist and elbows origin and sign. Note the following image.
